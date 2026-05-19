@@ -509,6 +509,28 @@ tbody td{padding:13px 22px;font-size:13px}
     <!-- PAIEMENTS -->
     <div id="ap-paiements" class="page">
       <div class="ph"><div><div class="ph-title">Paiements</div><div class="ph-sub">Suivi financier & élèves</div></div></div>
+      <div class="stats-grid" style="margin-bottom:22px">
+        <div class="stat-card">
+          <div class="stat-label">Total collecté</div>
+          <div class="stat-value" id="pay-total" style="font-size:26px;color:var(--ok)">0 €</div>
+          <div class="stat-delta" id="pay-total-sub"></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Revenu mensuel estimé</div>
+          <div class="stat-value" id="pay-monthly" style="font-size:26px">0 €</div>
+          <div class="stat-delta neu" id="pay-monthly-sub"></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Élèves payants</div>
+          <div class="stat-value" id="pay-count">0</div>
+          <div class="stat-delta" id="pay-count-sub"></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">En attente / retard</div>
+          <div class="stat-value" id="pay-pending" style="color:var(--warn)">0</div>
+          <div class="stat-delta neg" id="pay-pending-sub"></div>
+        </div>
+      </div>
       <div class="g2b" style="margin-bottom:20px">
         <div class="card" style="margin-bottom:0;padding:20px">
           <div class="card-title" style="margin-bottom:16px;font-size:12px;letter-spacing:.5px">Élèves inscrits par mois</div>
@@ -1206,6 +1228,23 @@ function renderComptes() {
 function renderPaiements() {
   const students = Object.entries(STUDENTS);
   renderPaymentCharts(students);
+
+  // ── Totaux ──
+  const payes    = students.filter(([,s]) => s.status === 'paye');
+  const pending  = students.filter(([,s]) => s.status === 'attente' || s.status === 'retard');
+  const totalCollecte = payes.reduce((sum,[,s]) => sum + (parseFloat(s.paymentAmount) || 0), 0);
+  const totalMensuel  = students.filter(([,s]) => s.paymentType === 'mensuel' && s.status === 'paye')
+                                .reduce((sum,[,s]) => sum + (parseFloat(s.paymentAmount) || 0), 0);
+
+  const fmt = (n) => n.toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  document.getElementById('pay-total').textContent      = fmt(totalCollecte) + ' €';
+  document.getElementById('pay-total-sub').textContent  = payes.length + ' élève(s) à jour';
+  document.getElementById('pay-monthly').textContent    = fmt(totalMensuel) + ' €';
+  document.getElementById('pay-monthly-sub').textContent= 'mensualités actives';
+  document.getElementById('pay-count').textContent      = payes.length;
+  document.getElementById('pay-count-sub').textContent  = payes.length === 0 ? 'Aucun paiement reçu' : 'paiements confirmés';
+  document.getElementById('pay-pending').textContent    = pending.length;
+  document.getElementById('pay-pending-sub').textContent= pending.length === 0 ? 'Tout est à jour ✓' : 'à régulariser';
 
   const tbody = document.getElementById('paie-rows');
   const empty = document.getElementById('paie-empty');
