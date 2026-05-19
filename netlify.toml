@@ -1,0 +1,4 @@
+[build]
+  base = "flow-addict"
+  publish = "."
+  functions = "netlify/functions"
