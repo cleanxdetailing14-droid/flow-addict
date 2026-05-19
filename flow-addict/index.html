@@ -205,6 +205,14 @@ tbody td{padding:13px 22px;font-size:13px}
 @keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .fi{animation:fi .25s ease forwards}
 
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;padding:12px 18px;border-radius:var(--rsm);font-size:13px;z-index:9999;opacity:0;transform:translateY(12px);transition:all .25s ease;max-width:320px;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast-ok{background:rgba(76,175,130,.15);border:1px solid rgba(76,175,130,.3);color:var(--ok)}
+.toast-err{background:rgba(207,102,121,.15);border:1px solid rgba(207,102,121,.3);color:var(--err)}
+.toast-info{background:rgba(91,143,212,.15);border:1px solid rgba(91,143,212,.3);color:var(--info)}
+@media(max-width:768px){.toast{bottom:16px;right:16px;left:16px;max-width:none}}
+
 /* ── MOBILE BAR & OVERLAY ── */
 .mob-bar{display:none;position:fixed;top:0;left:0;right:0;height:54px;background:var(--bg2);border-bottom:1px solid var(--border);align-items:center;justify-content:space-between;padding:0 18px;z-index:60}
 .mob-logo{font-family:var(--serif);font-size:22px;letter-spacing:4px;color:var(--gold)}
@@ -541,7 +549,7 @@ tbody td{padding:13px 22px;font-size:13px}
         <div class="info-cell"><div class="info-lbl">Email</div><div class="info-val" id="pf-email">—</div></div>
         <div class="info-cell"><div class="info-lbl">Offre active</div><div class="info-val" style="color:var(--gold)" id="pf-offer2">—</div></div>
         <div class="info-cell"><div class="info-lbl">Statut paiement</div><div class="info-val" id="pf-status">—</div></div>
-        <div class="info-cell"><div class="info-lbl">Contacter Erwann</div><div class="info-val" style="color:var(--gold);cursor:pointer">📩 Envoyer un message →</div></div>
+        <div class="info-cell" onclick="openModal('modal-contact')" style="cursor:pointer"><div class="info-lbl">Contacter Erwann</div><div class="info-val" style="color:var(--gold)">📩 Envoyer un message →</div></div>
       </div>
     </div>
 
@@ -625,6 +633,21 @@ tbody td{padding:13px 22px;font-size:13px}
   <div class="modal" style="width:560px">
     <div class="modal-hd"><div class="modal-title" id="sp-modal-title">Suivi des cours</div><button class="modal-close" onclick="closeModal('modal-student-progress')">×</button></div>
     <div class="modal-body" id="sp-modal-body"></div>
+  </div>
+</div>
+
+<!-- Contacter Erwann -->
+<div class="modal-ov" id="modal-contact">
+  <div class="modal">
+    <div class="modal-hd"><div class="modal-title">Contacter Erwann</div><button class="modal-close" onclick="closeModal('modal-contact')">×</button></div>
+    <div class="modal-body">
+      <div class="fl"><label>Sujet</label><input type="text" id="ct-subject" placeholder="Question sur la formation…"></div>
+      <div class="fl"><label>Message</label><textarea id="ct-msg" placeholder="Écris ton message ici…" style="min-height:120px"></textarea></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-outline" onclick="closeModal('modal-contact')">Annuler</button>
+      <button class="btn btn-gold" onclick="sendContact()">Envoyer →</button>
+    </div>
   </div>
 </div>
 
@@ -862,9 +885,12 @@ function adminPage(name, btn) {
   document.querySelectorAll('#screen-admin .page').forEach(p => p.classList.remove('active'));
   const el = document.getElementById('ap-' + name);
   if (el) { el.classList.add('active'); el.classList.add('fi'); }
-  if (btn) {
-    document.querySelectorAll('#screen-admin .nav-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
+  const navMap = { dashboard: 0, eleves: 1, comptes: 2, paiements: 3, cours: 4 };
+  const navBtns = document.querySelectorAll('#screen-admin .nav-btn');
+  const target = btn || (navMap[name] !== undefined ? navBtns[navMap[name]] : null);
+  if (target) {
+    navBtns.forEach(b => b.classList.remove('active'));
+    target.classList.add('active');
   }
   if (name === 'dashboard')  refreshDashboard();
   if (name === 'eleves')     renderEleves();
@@ -1089,7 +1115,7 @@ async function updateStatus(email, status) {
     renderEleves();
     renderComptes();
   } catch (e) {
-    alert('Erreur : ' + e.message);
+    showToast('Erreur : ' + e.message, 'err');
   }
 }
 
@@ -1203,7 +1229,7 @@ async function deleteCours(courseId) {
     COURS = COURS.filter(c => c.id != courseId);
     renderCours();
   } catch (e) {
-    alert('Erreur : ' + e.message);
+    showToast('Erreur : ' + e.message, 'err');
   }
 }
 
@@ -1359,7 +1385,7 @@ async function deleteStudent(email) {
     renderComptes();
     renderPaiements();
   } catch (e) {
-    alert('Erreur : ' + e.message);
+    showToast('Erreur : ' + e.message, 'err');
   }
 }
 
@@ -1538,7 +1564,7 @@ function markDone() {
         renderStudentCours();
       }).catch(() => {});
   }
-  setTimeout(() => alert('✓ Module marqué comme terminé !'), 150);
+  showToast('✓ Module marqué comme terminé !', 'ok');
 }
 
 // ══════════════════════════════════════
@@ -1605,6 +1631,43 @@ function filterTable(input, tbodyId) {
 // ══════════════════════════════════════
 // HELPERS
 // ══════════════════════════════════════
+// ══════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════
+let _toastTimer = null;
+function showToast(msg, type = 'ok') {
+  let t = document.getElementById('_toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = '_toast';
+    t.className = 'toast';
+    document.body.appendChild(t);
+  }
+  t.className = 'toast toast-' + type;
+  t.textContent = msg;
+  clearTimeout(_toastTimer);
+  requestAnimationFrame(() => t.classList.add('show'));
+  _toastTimer = setTimeout(() => {
+    t.classList.remove('show');
+  }, 3200);
+}
+
+// ══════════════════════════════════════
+// CONTACT
+// ══════════════════════════════════════
+function sendContact() {
+  const subject = document.getElementById('ct-subject').value.trim() || 'Question FL0W.addict';
+  const msg     = document.getElementById('ct-msg').value.trim();
+  if (!msg) { showToast('Écris un message avant d\'envoyer.', 'err'); return; }
+  const from    = currentUser ? currentUser.name + ' (' + currentUser.email + ')' : 'Élève';
+  const body    = `Bonjour Erwann,\n\n${msg}\n\n— ${from}`;
+  window.open(`mailto:erwann.b1806@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`);
+  document.getElementById('ct-subject').value = '';
+  document.getElementById('ct-msg').value = '';
+  closeModal('modal-contact');
+  showToast('Messagerie ouverte !', 'info');
+}
+
 function esc(str) {
   return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
