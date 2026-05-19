@@ -200,6 +200,23 @@ tbody td{padding:13px 22px;font-size:13px}
 .status-select{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rsm);color:var(--text);font-family:var(--sans);font-size:12px;padding:4px 10px;outline:none;cursor:pointer}
 .status-select:focus{border-color:var(--gold)}
 
+/* SAVED ACCOUNTS */
+.saved-accounts-wrap{margin-bottom:22px}
+.saved-accounts-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:10px}
+.saved-account-card{display:flex;align-items:center;gap:12px;padding:10px 13px;border:1px solid var(--border2);border-radius:var(--rsm);cursor:pointer;transition:all .18s var(--ease);margin-bottom:8px;background:var(--bg3);position:relative}
+.saved-account-card:hover{border-color:rgba(201,168,76,0.4);background:var(--bg4)}
+.saved-account-av{width:36px;height:36px;border-radius:50%;background:var(--gold-bg);border:1px solid rgba(201,168,76,0.2);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:16px;color:var(--gold);flex-shrink:0}
+.saved-account-info{flex:1;min-width:0}
+.saved-account-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.saved-account-email{font-size:11px;color:var(--text3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.saved-account-remove{background:none;border:none;color:var(--text3);cursor:pointer;font-size:18px;padding:2px 6px;border-radius:4px;transition:all .15s;line-height:1;flex-shrink:0}
+.saved-account-remove:hover{color:var(--err);background:rgba(207,102,121,0.1)}
+.saved-accounts-divider{display:flex;align-items:center;gap:10px;margin:14px 0 10px;color:var(--text3);font-size:11px}
+.saved-accounts-divider::before,.saved-accounts-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.trust-row{display:flex;align-items:center;gap:9px;margin:10px 0 6px;cursor:pointer}
+.trust-row input[type=checkbox]{width:15px;height:15px;accent-color:var(--gold);cursor:pointer;flex-shrink:0}
+.trust-row label{font-size:12px;color:var(--text3);cursor:pointer;line-height:1.4}
+
 /* EMPTY STATE */
 .empty-state{text-align:center;padding:48px 22px;color:var(--text3)}
 .empty-state div:first-child{font-size:32px;margin-bottom:12px}
@@ -379,12 +396,19 @@ tbody td{padding:13px 22px;font-size:13px}
       <div class="lbox-wordmark">FL0W.</div>
       <div class="lbox-sub">addict</div>
     </div>
+    <!-- COMPTES ENREGISTRÉS -->
+    <div id="saved-accounts-wrap" style="display:none" class="saved-accounts-wrap"></div>
+
     <!-- CONNEXION -->
     <div id="form-login">
-      <div class="lbox-heading">Bienvenue</div>
-      <div class="lbox-hint">Connecte-toi pour accéder à ton espace</div>
+      <div class="lbox-heading" id="li-heading">Bienvenue</div>
+      <div class="lbox-hint" id="li-hint">Connecte-toi pour accéder à ton espace</div>
       <div class="fl"><label>Email</label><input type="email" id="li-email" placeholder="ton@email.com" onkeydown="if(event.key==='Enter')doLogin()"></div>
       <div class="fl"><label>Mot de passe</label><input type="password" id="li-pwd" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <div class="trust-row">
+        <input type="checkbox" id="trust-device" checked>
+        <label for="trust-device">Faire confiance à cet appareil — rester connecté</label>
+      </div>
       <button class="btn-gold-full" onclick="doLogin()">Accéder à mon espace</button>
       <div class="err-msg" id="li-err"></div>
       <div class="login-footer">Pas encore de compte ? <span onclick="showRegister()">Créer un compte</span></div>
@@ -922,6 +946,110 @@ let lastMsgTime = null;
 let pendingVerifyEmail = '';
 
 // ══════════════════════════════════════
+// TOKEN DECODE (côté client, sans vérif signature)
+// ══════════════════════════════════════
+function decodeToken(token) {
+  try {
+    const b64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const payload = JSON.parse(atob(b64));
+    if (typeof payload.exp === 'number' && payload.exp < Date.now()) return null;
+    return payload;
+  } catch { return null; }
+}
+
+// ══════════════════════════════════════
+// COMPTES ENREGISTRÉS (multi-compte)
+// ══════════════════════════════════════
+function getSavedAccounts() {
+  try { return JSON.parse(localStorage.getItem('flow_accounts') || '[]'); } catch { return []; }
+}
+
+function saveAccount(user) {
+  const accounts = getSavedAccounts().filter(a => a.email !== user.email);
+  accounts.unshift({
+    email: user.email,
+    name: user.name,
+    initials: user.initials || user.name?.charAt(0).toUpperCase() || '?',
+    role: user.role,
+    lastLogin: new Date().toISOString(),
+  });
+  localStorage.setItem('flow_accounts', JSON.stringify(accounts.slice(0, 6)));
+}
+
+function removeAccount(email) {
+  const accounts = getSavedAccounts().filter(a => a.email !== email);
+  localStorage.setItem('flow_accounts', JSON.stringify(accounts));
+  if (localStorage.getItem('flow_active_email') === email) localStorage.removeItem('flow_active_email');
+  renderSavedAccounts();
+}
+
+function selectAccount(email) {
+  const a = getSavedAccounts().find(a => a.email === email);
+  if (!a) return;
+  document.getElementById('li-email').value = email;
+  document.getElementById('li-heading').textContent = 'Bonjour, ' + a.name.split(' ')[0] + ' 👋';
+  document.getElementById('li-hint').textContent = 'Entre ton mot de passe pour continuer';
+  document.getElementById('li-pwd').value = '';
+  document.getElementById('li-pwd').focus();
+}
+
+function renderSavedAccounts() {
+  const wrap = document.getElementById('saved-accounts-wrap');
+  if (!wrap) return;
+  const accounts = getSavedAccounts();
+  if (accounts.length === 0) { wrap.style.display = 'none'; return; }
+  wrap.style.display = 'block';
+  wrap.innerHTML = `
+    <div class="saved-accounts-label">Comptes enregistrés</div>
+    ${accounts.map(a => `
+      <div class="saved-account-card" onclick="selectAccount('${esc(a.email)}')">
+        <div class="saved-account-av">${esc(a.initials)}</div>
+        <div class="saved-account-info">
+          <div class="saved-account-name">${esc(a.name)}</div>
+          <div class="saved-account-email">${esc(a.email)}</div>
+        </div>
+        <button class="saved-account-remove" onclick="event.stopPropagation();removeAccount('${esc(a.email)}')" title="Retirer ce compte">×</button>
+      </div>
+    `).join('')}
+    <div class="saved-accounts-divider">ou utilise un autre compte</div>
+  `;
+}
+
+// ══════════════════════════════════════
+// AUTO-LOGIN AU RECHARGEMENT
+// ══════════════════════════════════════
+async function tryAutoLogin() {
+  const trusted = localStorage.getItem('flow_trusted') === '1';
+  if (!trusted || !TOKEN) return false;
+  const payload = decodeToken(TOKEN);
+  if (!payload) {
+    localStorage.removeItem('flow_token');
+    localStorage.removeItem('flow_trusted');
+    TOKEN = null;
+    return false;
+  }
+  currentUser = { ...payload };
+  delete currentUser.exp;
+  try {
+    document.getElementById('mob-bar').classList.add('visible');
+    if (payload.role === 'admin') {
+      await loadAdminData();
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-admin').classList.add('active');
+      refreshDashboard();
+    } else {
+      await loadCoursesData();
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-student').classList.add('active');
+      loadStudentUI();
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// ══════════════════════════════════════
 // API HELPER
 // ══════════════════════════════════════
 async function api(path, options = {}) {
@@ -1007,20 +1135,12 @@ async function doRegister() {
     document.getElementById('rg-pwd').value = '';
     showLogin();
     document.getElementById('li-email').value = email;
-    if (result.verificationSent) {
-      pendingVerifyEmail = email;
-      document.getElementById('verify-email-display').textContent = email;
-      document.getElementById('verify-code').value = '';
-      document.getElementById('verify-err').textContent = '';
-      openModal('modal-verify');
-    } else {
-      document.getElementById('li-err').style.color = 'var(--ok)';
-      document.getElementById('li-err').textContent = '✓ Compte créé ! Connecte-toi maintenant.';
-      setTimeout(() => {
-        document.getElementById('li-err').textContent = '';
-        document.getElementById('li-err').style.color = '';
-      }, 5000);
-    }
+    document.getElementById('li-err').style.color = 'var(--ok)';
+    document.getElementById('li-err').textContent = '✓ Compte créé ! Connecte-toi maintenant.';
+    setTimeout(() => {
+      document.getElementById('li-err').textContent = '';
+      document.getElementById('li-err').style.color = '';
+    }, 5000);
   } catch (e) {
     errEl.textContent = e.message || 'Erreur lors de la création du compte.';
     setTimeout(() => errEl.textContent = '', 4000);
@@ -1041,18 +1161,19 @@ async function doLogin() {
 
   try {
     const data = await api('/api/login', { method: 'POST', body: JSON.stringify({ email, password: pwd }) });
-    if (data.needsVerification) {
-      pendingVerifyEmail = email;
-      document.getElementById('verify-email-display').textContent = email;
-      document.getElementById('verify-code').value = '';
-      document.getElementById('verify-err').textContent = '';
-      openModal('modal-verify');
-      return;
-    }
     TOKEN = data.token;
-    localStorage.setItem('flow_token', TOKEN);
+    const trusted = document.getElementById('trust-device')?.checked !== false;
+    if (trusted) {
+      localStorage.setItem('flow_token', TOKEN);
+      localStorage.setItem('flow_trusted', '1');
+    } else {
+      sessionStorage.setItem('flow_token', TOKEN);
+      localStorage.removeItem('flow_token');
+      localStorage.removeItem('flow_trusted');
+    }
     currentUser = { ...data };
     delete currentUser.token;
+    saveAccount(currentUser);
 
     document.getElementById('mob-bar').classList.add('visible');
     if (data.role === 'admin') {
@@ -1079,6 +1200,10 @@ function doLogout() {
   currentUser = null;
   TOKEN = null;
   localStorage.removeItem('flow_token');
+  localStorage.removeItem('flow_trusted');
+  sessionStorage.removeItem('flow_token');
+  document.getElementById('li-heading').textContent = 'Bienvenue';
+  document.getElementById('li-hint').textContent = 'Connecte-toi pour accéder à ton espace';
   document.getElementById('mob-bar').classList.remove('visible');
   closeSidebar();
   STUDENTS = {};
@@ -2009,11 +2134,29 @@ function closeSidebar() {
   if (overlay) overlay.classList.remove('open');
 }
 
-// Init dashboard date on load
-document.addEventListener('DOMContentLoaded', () => {
+// Init dashboard date on load + auto-login + comptes sauvegardés
+document.addEventListener('DOMContentLoaded', async () => {
   const now = new Date();
   const el = document.getElementById('dash-date');
   if (el) el.textContent = 'Bonjour Erwann — ' + now.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' });
+
+  // Récupère aussi le token de sessionStorage si absent de localStorage
+  if (!TOKEN) {
+    const sessToken = sessionStorage.getItem('flow_token');
+    if (sessToken) TOKEN = sessToken;
+  }
+
+  const loggedIn = await tryAutoLogin();
+  if (!loggedIn) {
+    renderSavedAccounts();
+    // Pré-remplir l'email du dernier compte utilisé
+    const accounts = getSavedAccounts();
+    if (accounts.length === 1) {
+      document.getElementById('li-email').value = accounts[0].email;
+      document.getElementById('li-heading').textContent = 'Bonjour, ' + accounts[0].name.split(' ')[0] + ' 👋';
+      document.getElementById('li-hint').textContent = 'Entre ton mot de passe pour continuer';
+    }
+  }
 });
 
 // ══════════════════════════════════════
