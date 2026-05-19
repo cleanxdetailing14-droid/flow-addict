@@ -215,6 +215,7 @@ tbody td{padding:13px 22px;font-size:13px}
 
 /* ── MOBILE BAR & OVERLAY ── */
 .mob-bar{display:none;position:fixed;top:0;left:0;right:0;height:54px;background:var(--bg2);border-bottom:1px solid var(--border);align-items:center;justify-content:space-between;padding:0 18px;z-index:60}
+@media(max-width:768px){.mob-bar.visible{display:flex}}
 .mob-logo{font-family:var(--serif);font-size:22px;letter-spacing:4px;color:var(--gold)}
 .mob-hamburger{background:none;border:none;cursor:pointer;padding:6px;display:flex;flex-direction:column;gap:5px;width:36px}
 .mob-hamburger span{display:block;height:2px;background:var(--text2);border-radius:2px;transition:all .2s}
@@ -282,7 +283,7 @@ tbody td{padding:13px 22px;font-size:13px}
 <body>
 
 <!-- Barre mobile (hamburger + logo) -->
-<div class="mob-bar" id="mob-bar" style="display:none">
+<div class="mob-bar" id="mob-bar">
   <button class="mob-hamburger" onclick="toggleSidebar()" aria-label="Menu">
     <span></span><span></span><span></span>
   </button>
@@ -841,7 +842,7 @@ async function doLogin() {
     currentUser = { ...data };
     delete currentUser.token;
 
-    document.getElementById('mob-bar').style.display = 'flex';
+    document.getElementById('mob-bar').classList.add('visible');
     if (data.role === 'admin') {
       await loadAdminData();
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -866,7 +867,7 @@ function doLogout() {
   currentUser = null;
   TOKEN = null;
   localStorage.removeItem('flow_token');
-  document.getElementById('mob-bar').style.display = 'none';
+  document.getElementById('mob-bar').classList.remove('visible');
   closeSidebar();
   STUDENTS = {};
   COURS = [];
