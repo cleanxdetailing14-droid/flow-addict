@@ -19,5 +19,6 @@ export const courses = pgTable("courses", {
   offre: text().notNull().default("all"),
   description: text().notNull().default(""),
   statut: text().notNull().default("publie"),
+  fileUrl: text("file_url").notNull().default(""),
   createdAt: timestamp("created_at").defaultNow(),
 });

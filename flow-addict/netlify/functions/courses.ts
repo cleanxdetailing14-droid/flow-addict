@@ -36,6 +36,7 @@ export default async (req: Request, context: Context) => {
       offre?: string;
       description?: string;
       statut?: string;
+      fileUrl?: string;
     };
     try {
       body = await req.json();
@@ -54,6 +55,7 @@ export default async (req: Request, context: Context) => {
         offre: body.offre || "all",
         description: body.description || "",
         statut: body.statut || "publie",
+        fileUrl: body.fileUrl || "",
       })
       .returning();
     return Response.json(course, { status: 201 });
@@ -67,6 +69,7 @@ export default async (req: Request, context: Context) => {
       offre?: string;
       description?: string;
       statut?: string;
+      fileUrl?: string;
     };
     try {
       body = await req.json();
@@ -85,6 +88,7 @@ export default async (req: Request, context: Context) => {
         offre: body.offre,
         description: body.description,
         statut: body.statut,
+        fileUrl: body.fileUrl ?? undefined,
       })
       .where(eq(courses.id, parseInt(id)));
     const [updated] = await db.select().from(courses).where(eq(courses.id, parseInt(id)));
