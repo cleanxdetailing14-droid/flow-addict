@@ -1,4 +1,4 @@
-import { pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, timestamp, integer } from "drizzle-orm/pg-core";
 
 export const students = pgTable("students", {
   id: serial().primaryKey(),
@@ -8,6 +8,8 @@ export const students = pgTable("students", {
   initials: text().notNull().default(""),
   offer: text().notNull().default("Formation Starter"),
   status: text().notNull().default("paye"),
+  paymentType: text("payment_type").notNull().default("mensuel"),
+  paymentAmount: text("payment_amount").notNull().default(""),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -21,4 +23,13 @@ export const courses = pgTable("courses", {
   statut: text().notNull().default("publie"),
   fileUrl: text("file_url").notNull().default(""),
   createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const courseProgress = pgTable("course_progress", {
+  id: serial().primaryKey(),
+  studentId: integer("student_id").notNull(),
+  courseId: integer("course_id").notNull(),
+  status: text().notNull().default("in_progress"), // in_progress | completed
+  startedAt: timestamp("started_at").defaultNow(),
+  completedAt: timestamp("completed_at"),
 });

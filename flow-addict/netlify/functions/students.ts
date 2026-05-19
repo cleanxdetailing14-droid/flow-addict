@@ -29,6 +29,8 @@ export default async (req: Request, context: Context) => {
         initials: students.initials,
         offer: students.offer,
         status: students.status,
+        paymentType: students.paymentType,
+        paymentAmount: students.paymentAmount,
         createdAt: students.createdAt,
       })
       .from(students);
@@ -36,13 +38,13 @@ export default async (req: Request, context: Context) => {
   }
 
   if (req.method === "POST" && !id) {
-    let body: { name?: string; email?: string; password?: string; offer?: string; status?: string };
+    let body: { name?: string; email?: string; password?: string; offer?: string; status?: string; paymentType?: string; paymentAmount?: string };
     try {
       body = await req.json();
     } catch {
       return Response.json({ error: "Corps invalide." }, { status: 400 });
     }
-    const { name, email, password, offer, status } = body;
+    const { name, email, password, offer, status, paymentType, paymentAmount } = body;
     if (!name || !email || !password) {
       return Response.json({ error: "Tous les champs sont requis." }, { status: 400 });
     }
@@ -54,9 +56,11 @@ export default async (req: Request, context: Context) => {
           name,
           email: normalizedEmail,
           pwd: hashPassword(password),
-          initials: name.charAt(0).toUpperCase(),
+          initials: name.split(" ").map((w: string) => w[0]).join("").toUpperCase().slice(0, 2),
           offer: offer || "Formation Starter",
           status: status || "paye",
+          paymentType: paymentType || "mensuel",
+          paymentAmount: paymentAmount || "",
         })
         .returning({
           id: students.id,
@@ -65,6 +69,8 @@ export default async (req: Request, context: Context) => {
           initials: students.initials,
           offer: students.offer,
           status: students.status,
+          paymentType: students.paymentType,
+          paymentAmount: students.paymentAmount,
         });
       return Response.json(student, { status: 201 });
     } catch (e: unknown) {
@@ -77,7 +83,7 @@ export default async (req: Request, context: Context) => {
   }
 
   if (req.method === "PUT" && id) {
-    let body: { status?: string; password?: string; name?: string; offer?: string };
+    let body: { status?: string; password?: string; name?: string; offer?: string; paymentType?: string; paymentAmount?: string };
     try {
       body = await req.json();
     } catch {
@@ -88,6 +94,8 @@ export default async (req: Request, context: Context) => {
     if (body.password) setObj.pwd = hashPassword(body.password);
     if (body.name) setObj.name = body.name;
     if (body.offer) setObj.offer = body.offer;
+    if (body.paymentType !== undefined) setObj.payment_type = body.paymentType;
+    if (body.paymentAmount !== undefined) setObj.payment_amount = body.paymentAmount;
     if (Object.keys(setObj).length === 0) {
       return Response.json({ error: "Aucune modification." }, { status: 400 });
     }

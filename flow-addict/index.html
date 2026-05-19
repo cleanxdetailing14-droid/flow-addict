@@ -6,6 +6,7 @@
 <title>FL0W.addict</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -319,7 +320,7 @@ tbody td{padding:13px 22px;font-size:13px}
           <input placeholder="Nom, email, offre..." oninput="filterTable(this,'eleves-rows')">
         </div>
         <div id="eleves-empty" class="empty-state" style="display:none"><div>👥</div><p>Aucun élève inscrit.<br>Crée un compte depuis "Comptes élèves".</p></div>
-        <table id="eleves-table"><thead><tr><th>Élève</th><th>Offre</th><th>Statut paiement</th><th>Actions</th></tr></thead>
+        <table id="eleves-table"><thead><tr><th>Élève</th><th>Offre</th><th>Statut paiement</th><th>Suivi cours</th><th>Actions</th></tr></thead>
         <tbody id="eleves-rows"></tbody></table>
       </div>
     </div>
@@ -339,10 +340,20 @@ tbody td{padding:13px 22px;font-size:13px}
 
     <!-- PAIEMENTS -->
     <div id="ap-paiements" class="page">
-      <div class="ph"><div><div class="ph-title">Paiements</div><div class="ph-sub">Statut par élève</div></div></div>
+      <div class="ph"><div><div class="ph-title">Paiements</div><div class="ph-sub">Suivi financier & élèves</div></div></div>
+      <div class="g2b" style="margin-bottom:20px">
+        <div class="card" style="margin-bottom:0;padding:20px">
+          <div class="card-title" style="margin-bottom:16px;font-size:12px;letter-spacing:.5px">Élèves inscrits par mois</div>
+          <canvas id="chart-eleves" height="160"></canvas>
+        </div>
+        <div class="card" style="margin-bottom:0;padding:20px">
+          <div class="card-title" style="margin-bottom:16px;font-size:12px;letter-spacing:.5px">Revenus mensuels (€)</div>
+          <canvas id="chart-revenue" height="160"></canvas>
+        </div>
+      </div>
       <div class="card">
         <div id="paie-empty" class="empty-state" style="display:none"><div>💳</div><p>Aucun élève enregistré.</p></div>
-        <table id="paie-table"><thead><tr><th>Élève</th><th>Email</th><th>Offre</th><th>Statut paiement</th><th>Modifier</th></tr></thead>
+        <table id="paie-table"><thead><tr><th>Élève</th><th>Type</th><th>Montant/mois</th><th>Statut</th><th>Modifier</th></tr></thead>
         <tbody id="paie-rows"></tbody></table>
       </div>
     </div>
@@ -478,12 +489,67 @@ tbody td{padding:13px 22px;font-size:13px}
       <div class="fl"><label>Statut paiement</label>
         <select id="na-status"><option value="paye">Payé ✓</option><option value="attente">En attente</option><option value="retard">En retard</option><option value="pause">En pause</option></select>
       </div>
+      <div class="fl2">
+        <div class="fl" style="margin-bottom:0"><label>Type de paiement</label>
+          <select id="na-paytype">
+            <option value="mensuel">Mensuel</option>
+            <option value="comptant">Comptant</option>
+            <option value="echelonne">Échelonné</option>
+          </select>
+        </div>
+        <div class="fl" style="margin-bottom:0"><label>Montant (€)</label>
+          <input type="number" id="na-amount" placeholder="Ex: 150" min="0">
+        </div>
+      </div>
       <div class="err-msg" id="na-err"></div>
     </div>
     <div class="modal-ft">
       <button class="btn btn-outline" onclick="closeModal('modal-new-account')">Annuler</button>
       <button class="btn btn-gold" onclick="createAccount()">Créer le compte</button>
     </div>
+  </div>
+</div>
+
+<!-- Modifier compte -->
+<div class="modal-ov" id="modal-edit-account">
+  <div class="modal">
+    <div class="modal-hd"><div class="modal-title">Modifier le compte</div><button class="modal-close" onclick="closeModal('modal-edit-account')">×</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="ea-email">
+      <div style="font-size:13px;color:var(--text2);margin-bottom:16px">Compte : <span id="ea-label" style="color:var(--text)"></span></div>
+      <div class="fl"><label>Nom affiché</label><input type="text" id="ea-name" placeholder="Marie D."></div>
+      <div class="fl"><label>Offre</label>
+        <select id="ea-offer"><option>Coaching 1:1</option><option>Formation Pro</option><option>Formation Starter</option></select>
+      </div>
+      <div class="fl"><label>Statut paiement</label>
+        <select id="ea-status"><option value="paye">Payé ✓</option><option value="attente">En attente</option><option value="retard">En retard</option><option value="pause">En pause</option></select>
+      </div>
+      <div class="fl2">
+        <div class="fl" style="margin-bottom:0"><label>Type de paiement</label>
+          <select id="ea-paytype">
+            <option value="mensuel">Mensuel</option>
+            <option value="comptant">Comptant</option>
+            <option value="echelonne">Échelonné</option>
+          </select>
+        </div>
+        <div class="fl" style="margin-bottom:0"><label>Montant (€)</label>
+          <input type="number" id="ea-amount" placeholder="Ex: 150" min="0">
+        </div>
+      </div>
+      <div class="err-msg" id="ea-err"></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-outline" onclick="closeModal('modal-edit-account')">Annuler</button>
+      <button class="btn btn-gold" onclick="saveEditAccount()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Suivi de cours élève (admin) -->
+<div class="modal-ov" id="modal-student-progress">
+  <div class="modal" style="width:560px">
+    <div class="modal-hd"><div class="modal-title" id="sp-modal-title">Suivi des cours</div><button class="modal-close" onclick="closeModal('modal-student-progress')">×</button></div>
+    <div class="modal-body" id="sp-modal-body"></div>
   </div>
 </div>
 
@@ -553,9 +619,12 @@ tbody td{padding:13px 22px;font-size:13px}
 // STATE
 // ══════════════════════════════════════
 let TOKEN = localStorage.getItem('flow_token') || null;
-let STUDENTS = {}; // { email: { id, name, initials, offer, status } }
-let COURS = [];    // [ { id, titre, type, duree, offre, desc, statut } ]
+let STUDENTS = {}; // { email: { id, name, initials, offer, status, paymentType, paymentAmount, createdAt } }
+let COURS = [];    // [ { id, titre, type, duree, offre, desc, statut, fileUrl } ]
+let PROGRESS = []; // [ { studentId, courseId, status, startedAt, completedAt } ]
 let currentUser = null;
+let chartEleves = null;
+let chartRevenue = null;
 
 // ══════════════════════════════════════
 // API HELPER
@@ -578,7 +647,15 @@ async function api(path, options = {}) {
 
 function studentsArrayToMap(arr) {
   const map = {};
-  arr.forEach(s => { map[s.email] = { id: s.id, name: s.name, initials: s.initials, offer: s.offer, status: s.status }; });
+  arr.forEach(s => {
+    map[s.email] = {
+      id: s.id, name: s.name, initials: s.initials,
+      offer: s.offer, status: s.status,
+      paymentType: s.paymentType || 'mensuel',
+      paymentAmount: s.paymentAmount || '',
+      createdAt: s.createdAt || null,
+    };
+  });
   return map;
 }
 
@@ -587,14 +664,20 @@ function coursesArrayNormalize(arr) {
 }
 
 async function loadAdminData() {
-  const [studentsData, coursesData] = await Promise.all([api('/api/students'), api('/api/courses')]);
+  const [studentsData, coursesData, progressData] = await Promise.all([
+    api('/api/students'), api('/api/courses'), api('/api/progress'),
+  ]);
   STUDENTS = studentsArrayToMap(studentsData);
   COURS = coursesArrayNormalize(coursesData);
+  PROGRESS = progressData;
 }
 
 async function loadCoursesData() {
-  const coursesData = await api('/api/courses');
+  const [coursesData, progressData] = await Promise.all([
+    api('/api/courses'), api('/api/progress'),
+  ]);
   COURS = coursesArrayNormalize(coursesData);
+  PROGRESS = progressData;
 }
 
 // ══════════════════════════════════════
@@ -686,6 +769,7 @@ function doLogout() {
   localStorage.removeItem('flow_token');
   STUDENTS = {};
   COURS = [];
+  PROGRESS = [];
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById('screen-login').classList.add('active');
   document.getElementById('li-email').value = '';
@@ -764,19 +848,28 @@ function renderEleves() {
     empty.style.display = 'block'; table.style.display = 'none'; return;
   }
   empty.style.display = 'none'; table.style.display = 'table';
-  tbody.innerHTML = students.map(([email, s]) => `
+  tbody.innerHTML = students.map(([email, s]) => {
+    const sp = studentProgressSummary(s.id);
+    return `
     <tr>
       <td><b style="font-weight:500">${esc(s.name)}</b><br><span style="font-size:11px;color:var(--text3)">${esc(email)}</span></td>
       <td>${esc(s.offer || '—')}</td>
       <td>${statusBadge(s.status)}</td>
       <td>
-        <div style="display:flex;gap:8px">
-          <button class="btn btn-outline btn-sm" onclick="openEditPwd('${esc(email)}','${esc(s.name)}')">Mdp</button>
-          <button class="btn btn-danger btn-sm" onclick="deleteStudent('${esc(email)}')">Supprimer</button>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="pbar-bg" style="width:60px"><div class="pbar" style="width:${sp.pct}%"></div></div>
+          <span style="font-size:11px;color:var(--text2)">${sp.done}/${sp.total}</span>
+          <button class="btn btn-outline btn-sm" onclick="openStudentProgress('${esc(email)}','${esc(s.name)}')">Voir</button>
         </div>
       </td>
-    </tr>
-  `).join('');
+      <td>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-outline btn-sm" onclick="openEditPwd('${esc(email)}','${esc(s.name)}')">Mdp</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteStudent('${esc(email)}')">Sup.</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
 }
 
 // ══════════════════════════════════════
@@ -800,7 +893,8 @@ function renderComptes() {
       <td>${statusBadge(s.status)}</td>
       <td>
         <div style="display:flex;gap:8px">
-          <button class="btn btn-outline btn-sm" onclick="openEditPwd('${esc(email)}','${esc(s.name)}')">Modifier mdp</button>
+          <button class="btn btn-outline btn-sm" onclick="openEditAccount('${esc(email)}')">Modifier</button>
+          <button class="btn btn-outline btn-sm" onclick="openEditPwd('${esc(email)}','${esc(s.name)}')">Mdp</button>
           <button class="btn btn-danger btn-sm" onclick="deleteStudent('${esc(email)}')">Supprimer</button>
         </div>
       </td>
@@ -813,6 +907,8 @@ function renderComptes() {
 // ══════════════════════════════════════
 function renderPaiements() {
   const students = Object.entries(STUDENTS);
+  renderPaymentCharts(students);
+
   const tbody = document.getElementById('paie-rows');
   const empty = document.getElementById('paie-empty');
   const table = document.getElementById('paie-table');
@@ -821,11 +917,13 @@ function renderPaiements() {
     empty.style.display = 'block'; table.style.display = 'none'; return;
   }
   empty.style.display = 'none'; table.style.display = 'table';
+
+  const payLabel = { mensuel: '🔄 Mensuel', comptant: '💰 Comptant', echelonne: '📅 Échelonné' };
   tbody.innerHTML = students.map(([email, s]) => `
     <tr>
-      <td><b style="font-weight:500">${esc(s.name)}</b></td>
-      <td style="font-size:12px;color:var(--text2)">${esc(email)}</td>
-      <td>${esc(s.offer || '—')}</td>
+      <td><b style="font-weight:500">${esc(s.name)}</b><br><span style="font-size:11px;color:var(--text3)">${esc(email)}</span></td>
+      <td style="font-size:12px">${payLabel[s.paymentType] || '—'}</td>
+      <td style="font-size:13px;color:var(--gold);font-weight:500">${s.paymentAmount ? s.paymentAmount + ' €' : '—'}</td>
       <td>${statusBadge(s.status)}</td>
       <td>
         <select class="status-select" onchange="updateStatus('${esc(email)}', this.value)">
@@ -837,6 +935,69 @@ function renderPaiements() {
       </td>
     </tr>
   `).join('');
+}
+
+function renderPaymentCharts(students) {
+  const months = getLast6Months();
+  const labels = months.map(m => m.label);
+
+  const elevesData = months.map(({ year, month }) =>
+    students.filter(([, s]) => {
+      if (!s.createdAt) return false;
+      const d = new Date(s.createdAt);
+      return d.getFullYear() === year && d.getMonth() === month;
+    }).length
+  );
+
+  const revenueData = months.map(({ year, month }) =>
+    students.filter(([, s]) => {
+      if (!s.createdAt) return false;
+      const d = new Date(s.createdAt);
+      return d.getFullYear() === year && d.getMonth() === month && s.status === 'paye';
+    }).reduce((sum, [, s]) => sum + (parseFloat(s.paymentAmount) || 0), 0)
+  );
+
+  const chartDefaults = {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#8a8278', font: { size: 11 } } },
+      y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#8a8278', font: { size: 11 }, stepSize: 1 }, beginAtZero: true },
+    },
+  };
+
+  if (chartEleves) { chartEleves.destroy(); chartEleves = null; }
+  chartEleves = new Chart(document.getElementById('chart-eleves'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{ data: elevesData, backgroundColor: 'rgba(201,168,76,0.25)', borderColor: '#c9a84c', borderWidth: 1.5, borderRadius: 4 }],
+    },
+    options: { ...chartDefaults },
+  });
+
+  if (chartRevenue) { chartRevenue.destroy(); chartRevenue = null; }
+  chartRevenue = new Chart(document.getElementById('chart-revenue'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{ data: revenueData, borderColor: '#4caf82', backgroundColor: 'rgba(76,175,130,0.1)', borderWidth: 2, tension: 0.4, fill: true, pointBackgroundColor: '#4caf82' }],
+    },
+    options: { ...chartDefaults },
+  });
+}
+
+function getLast6Months() {
+  const months = [];
+  const now = new Date();
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    months.push({
+      year: d.getFullYear(), month: d.getMonth(),
+      label: d.toLocaleDateString('fr-FR', { month: 'short', year: '2-digit' }),
+    });
+  }
+  return months;
 }
 
 async function updateStatus(email, status) {
@@ -971,33 +1132,117 @@ async function deleteCours(courseId) {
 // ACCOUNT MANAGEMENT
 // ══════════════════════════════════════
 async function createAccount() {
-  const name   = document.getElementById('na-name').value.trim();
-  const email  = document.getElementById('na-email').value.trim().toLowerCase();
-  const pwd    = document.getElementById('na-pwd').value;
-  const offer  = document.getElementById('na-offer').value;
-  const status = document.getElementById('na-status').value;
-  const errEl  = document.getElementById('na-err');
+  const name          = document.getElementById('na-name').value.trim();
+  const email         = document.getElementById('na-email').value.trim().toLowerCase();
+  const pwd           = document.getElementById('na-pwd').value;
+  const offer         = document.getElementById('na-offer').value;
+  const status        = document.getElementById('na-status').value;
+  const paymentType   = document.getElementById('na-paytype').value;
+  const paymentAmount = document.getElementById('na-amount').value;
+  const errEl         = document.getElementById('na-err');
 
   if (!name || !email || !pwd) { errEl.textContent = 'Tous les champs sont requis.'; return; }
 
   try {
     const student = await api('/api/students', {
       method: 'POST',
-      body: JSON.stringify({ name, email, password: pwd, offer, status }),
+      body: JSON.stringify({ name, email, password: pwd, offer, status, paymentType, paymentAmount }),
     });
-    STUDENTS[student.email] = { id: student.id, name: student.name, initials: student.initials, offer: student.offer, status: student.status };
+    STUDENTS[student.email] = {
+      id: student.id, name: student.name, initials: student.initials,
+      offer: student.offer, status: student.status,
+      paymentType: student.paymentType || paymentType,
+      paymentAmount: student.paymentAmount || paymentAmount,
+      createdAt: new Date().toISOString(),
+    };
     closeModal('modal-new-account');
-    document.getElementById('na-name').value = '';
-    document.getElementById('na-email').value = '';
-    document.getElementById('na-pwd').value = '';
+    ['na-name','na-email','na-pwd'].forEach(id => document.getElementById(id).value = '');
     errEl.textContent = '';
-    refreshDashboard();
-    renderEleves();
-    renderComptes();
-    renderPaiements();
+    refreshDashboard(); renderEleves(); renderComptes(); renderPaiements();
   } catch (e) {
     errEl.textContent = e.message;
   }
+}
+
+function openEditAccount(email) {
+  const s = STUDENTS[email];
+  if (!s) return;
+  document.getElementById('ea-email').value = email;
+  document.getElementById('ea-label').textContent = s.name + ' — ' + email;
+  document.getElementById('ea-name').value = s.name;
+  document.getElementById('ea-offer').value = s.offer || 'Formation Starter';
+  document.getElementById('ea-status').value = s.status || 'paye';
+  document.getElementById('ea-paytype').value = s.paymentType || 'mensuel';
+  document.getElementById('ea-amount').value = s.paymentAmount || '';
+  document.getElementById('ea-err').textContent = '';
+  openModal('modal-edit-account');
+}
+
+async function saveEditAccount() {
+  const email       = document.getElementById('ea-email').value;
+  const name        = document.getElementById('ea-name').value.trim();
+  const offer       = document.getElementById('ea-offer').value;
+  const status      = document.getElementById('ea-status').value;
+  const paymentType = document.getElementById('ea-paytype').value;
+  const paymentAmount = document.getElementById('ea-amount').value;
+  const errEl       = document.getElementById('ea-err');
+  const student     = STUDENTS[email];
+  if (!student || !name) { errEl.textContent = 'Nom requis.'; return; }
+  try {
+    await api('/api/students/' + student.id, {
+      method: 'PUT',
+      body: JSON.stringify({ name, offer, status, paymentType, paymentAmount }),
+    });
+    STUDENTS[email] = { ...student, name, offer, status, paymentType, paymentAmount };
+    closeModal('modal-edit-account');
+    refreshDashboard(); renderEleves(); renderComptes(); renderPaiements();
+  } catch (e) {
+    errEl.textContent = e.message;
+  }
+}
+
+function studentProgressSummary(studentId) {
+  const publiés = COURS.filter(c => c.statut === 'publie');
+  const done = PROGRESS.filter(p => p.studentId === studentId && p.status === 'completed').length;
+  const total = publiés.length;
+  return { done, total, pct: total > 0 ? Math.round((done / total) * 100) : 0 };
+}
+
+function openStudentProgress(email, name) {
+  const s = STUDENTS[email];
+  if (!s) return;
+  document.getElementById('sp-modal-title').textContent = 'Suivi de ' + name;
+  const body = document.getElementById('sp-modal-body');
+  const publiés = COURS.filter(c => c.statut === 'publie');
+  if (publiés.length === 0) {
+    body.innerHTML = '<p style="color:var(--text3);font-size:13px">Aucun cours publié.</p>';
+  } else {
+    const sp = studentProgressSummary(s.id);
+    body.innerHTML = `
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px">
+        <div class="pbar-bg" style="flex:1;height:6px"><div class="pbar" style="width:${sp.pct}%;height:100%"></div></div>
+        <span style="font-size:13px;color:var(--gold);font-weight:500">${sp.done}/${sp.total} terminés</span>
+      </div>
+      ${publiés.map(c => {
+        const row = PROGRESS.find(p => p.studentId === s.id && p.courseId === c.id);
+        const status = row ? row.status : 'not_started';
+        const badge = status === 'completed'
+          ? '<span class="badge b-ok">✓ Terminé</span>'
+          : status === 'in_progress'
+            ? '<span class="badge b-info">▶ En cours</span>'
+            : '<span class="badge" style="background:var(--bg4);color:var(--text3)">— Non commencé</span>';
+        const typeIcon = { video:'🎥', pdf:'📄', audio:'🎧', image:'🖼️' };
+        return `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:16px">${typeIcon[c.type]||'📁'}</span>
+            <span style="font-size:13px">${esc(c.titre)}</span>
+          </div>
+          ${badge}
+        </div>`;
+      }).join('')}
+    `;
+  }
+  openModal('modal-student-progress');
 }
 
 function openEditPwd(email, name) {
@@ -1083,8 +1328,14 @@ function renderStudentCours() {
   const typeClass = { video:'vt',  pdf:'pt',  audio:'at',  image:'vt' };
   const typeLabel = { video:'Vidéo', pdf:'PDF', audio:'Audio', image:'Image' };
 
-  grid.innerHTML = cours.map((c, i) => `
-    <div class="cc" onclick="openPlayer(${c.id})">
+  grid.innerHTML = cours.map((c) => {
+    const row = PROGRESS.find(p => p.courseId === c.id);
+    const st  = row ? row.status : 'not_started';
+    const badgeCls = st === 'completed' ? 'cb-done' : st === 'in_progress' ? 'cb-prog' : 'cb-new';
+    const badgeTxt = st === 'completed' ? '✓ Terminé' : st === 'in_progress' ? '▶ En cours' : 'Nouveau';
+    const ccCls = st === 'completed' ? 'cc done' : 'cc';
+    return `
+    <div class="${ccCls}" onclick="openPlayer(${c.id})">
       <div class="cc-thumb ${typeClass[c.type]||'vt'}">${typeIcon[c.type]||'📁'}
         <div class="cc-play"><div class="cc-play-btn">▶</div></div>
       </div>
@@ -1093,16 +1344,15 @@ function renderStudentCours() {
         <div class="cc-name">${esc(c.titre)}</div>
         <div class="cc-foot">
           <div class="cc-dur">${esc(c.duree||'')}</div>
-          <span class="cc-badge cb-new">Disponible</span>
+          <span class="cc-badge ${badgeCls}">${badgeTxt}</span>
         </div>
       </div>
-    </div>
-  `).join('');
+    </div>`;
+  }).join('');
 
-  // Update ring
   const total = cours.length;
-  const pct   = total > 0 ? Math.round((0 / total) * 100) : 0; // will be dynamic later
-  updateRing(pct);
+  const done  = PROGRESS.filter(p => p.status === 'completed' && cours.find(c => c.id === p.courseId)).length;
+  updateRing(total > 0 ? Math.round((done / total) * 100) : 0);
 }
 
 function renderStudentAccueil() {
@@ -1147,6 +1397,7 @@ function updateRing(pct) {
 function openPlayer(courseId) {
   const course = COURS.find(c => c.id == courseId);
   if (!course) return;
+  currentCourseId = courseId;
 
   document.getElementById('course-list-view').style.display = 'none';
   document.getElementById('player-view').style.display = 'block';
@@ -1173,6 +1424,18 @@ function openPlayer(courseId) {
   }
 
   document.getElementById('player-view').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  // Tracker "in_progress" si pas encore terminé
+  if (currentUser && currentUser.role !== 'admin' && course.id) {
+    const existing = PROGRESS.find(p => p.courseId === course.id);
+    if (!existing || existing.status !== 'completed') {
+      api('/api/progress', { method: 'POST', body: JSON.stringify({ courseId: course.id, status: 'in_progress' }) })
+        .then(() => {
+          if (!existing) PROGRESS.push({ courseId: course.id, status: 'in_progress' });
+          renderStudentCours();
+        }).catch(() => {});
+    }
+  }
 }
 
 function closePlayer() {
@@ -1181,7 +1444,21 @@ function closePlayer() {
   document.getElementById('player-screen').innerHTML = '';
 }
 
+let currentCourseId = null;
+
 function markDone() {
+  if (currentUser && currentUser.role !== 'admin' && currentCourseId) {
+    api('/api/progress', { method: 'POST', body: JSON.stringify({ courseId: currentCourseId, status: 'completed' }) })
+      .then(() => {
+        const idx = PROGRESS.findIndex(p => p.courseId === currentCourseId);
+        if (idx !== -1) PROGRESS[idx].status = 'completed';
+        else PROGRESS.push({ courseId: currentCourseId, status: 'completed' });
+        const accessible = getAccessibleCours();
+        const done = PROGRESS.filter(p => p.status === 'completed' && accessible.find(c => c.id === p.courseId)).length;
+        updateRing(accessible.length > 0 ? Math.round((done / accessible.length) * 100) : 0);
+        renderStudentCours();
+      }).catch(() => {});
+  }
   setTimeout(() => alert('✓ Module marqué comme terminé !'), 150);
 }
 
