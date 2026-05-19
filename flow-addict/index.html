@@ -204,9 +204,84 @@ tbody td{padding:13px 22px;font-size:13px}
 
 @keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .fi{animation:fi .25s ease forwards}
+
+/* ── MOBILE BAR & OVERLAY ── */
+.mob-bar{display:none;position:fixed;top:0;left:0;right:0;height:54px;background:var(--bg2);border-bottom:1px solid var(--border);align-items:center;justify-content:space-between;padding:0 18px;z-index:60}
+.mob-logo{font-family:var(--serif);font-size:22px;letter-spacing:4px;color:var(--gold)}
+.mob-hamburger{background:none;border:none;cursor:pointer;padding:6px;display:flex;flex-direction:column;gap:5px;width:36px}
+.mob-hamburger span{display:block;height:2px;background:var(--text2);border-radius:2px;transition:all .2s}
+.mob-hamburger span:nth-child(1){width:22px}
+.mob-hamburger span:nth-child(2){width:16px}
+.mob-hamburger span:nth-child(3){width:22px}
+.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:39;backdrop-filter:blur(2px)}
+.sb-overlay.open{display:block}
+
+@media(max-width:768px){
+  /* Topbar */
+  .mob-bar{display:flex}
+
+  /* Sidebar */
+  .sidebar{transform:translateX(-100%);transition:transform .25s ease;z-index:50}
+  .sidebar.open{transform:translateX(0)}
+
+  /* Main */
+  #screen-admin .main,#screen-student .main{margin-left:0;padding:72px 16px 28px}
+
+  /* Login */
+  #screen-login{padding:20px}
+  .login-box{width:min(420px,100%);padding:36px 22px}
+
+  /* Layout grids → 1 colonne */
+  .stats-grid{grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+  .g2,.g2b{grid-template-columns:1fr}
+  .course-grid{grid-template-columns:1fr 1fr;gap:12px}
+
+  /* Page header */
+  .ph{flex-direction:column;align-items:flex-start;gap:12px;margin-bottom:20px}
+  .ph-actions{width:100%}
+  .ph-actions .btn{width:100%;justify-content:center}
+
+  /* Tables */
+  .card{overflow-x:auto}
+  table{min-width:480px}
+
+  /* Welcome banner */
+  .wb{flex-direction:column-reverse;gap:16px;padding:20px}
+  .wb>div:last-child{align-self:flex-start}
+
+  /* Profile */
+  .profile-hd{flex-direction:column;gap:14px}
+  .info-grid{grid-template-columns:1fr}
+
+  /* Modals */
+  .modal{width:95vw;max-height:88vh}
+  .fl2{grid-template-columns:1fr}
+
+  /* Stat cards */
+  .stat-value{font-size:22px!important}
+
+  /* Course cards */
+  .cc-thumb{height:88px}
+}
+
+@media(max-width:480px){
+  .course-grid{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .main{padding:68px 12px 24px!important}
+}
 </style>
 </head>
 <body>
+
+<!-- Barre mobile (hamburger + logo) -->
+<div class="mob-bar" id="mob-bar" style="display:none">
+  <button class="mob-hamburger" onclick="toggleSidebar()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="mob-logo">FL0W.</div>
+  <div style="width:36px"></div>
+</div>
+<div class="sb-overlay" id="sb-overlay" onclick="closeSidebar()"></div>
 
 <!-- ══════════ LOGIN ══════════ -->
 <div id="screen-login" class="screen active">
@@ -743,6 +818,7 @@ async function doLogin() {
     currentUser = { ...data };
     delete currentUser.token;
 
+    document.getElementById('mob-bar').style.display = 'flex';
     if (data.role === 'admin') {
       await loadAdminData();
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -767,6 +843,8 @@ function doLogout() {
   currentUser = null;
   TOKEN = null;
   localStorage.removeItem('flow_token');
+  document.getElementById('mob-bar').style.display = 'none';
+  closeSidebar();
   STUDENTS = {};
   COURS = [];
   PROGRESS = [];
@@ -780,6 +858,7 @@ function doLogout() {
 // ADMIN NAVIGATION
 // ══════════════════════════════════════
 function adminPage(name, btn) {
+  closeSidebar();
   document.querySelectorAll('#screen-admin .page').forEach(p => p.classList.remove('active'));
   const el = document.getElementById('ap-' + name);
   if (el) { el.classList.add('active'); el.classList.add('fi'); }
@@ -1466,6 +1545,7 @@ function markDone() {
 // STUDENT NAV
 // ══════════════════════════════════════
 function studentPage(name, btn) {
+  closeSidebar();
   document.querySelectorAll('#screen-student .page').forEach(p => p.classList.remove('active'));
   const el = document.getElementById('sp-' + name);
   if (el) { el.classList.add('active'); el.classList.add('fi'); }
@@ -1608,6 +1688,28 @@ async function uploadFileIfNeeded() {
     return data.url;
   }
   return currentFileUrl;
+}
+
+// ══════════════════════════════════════
+// MOBILE SIDEBAR
+// ══════════════════════════════════════
+function toggleSidebar() {
+  const sidebar = document.querySelector('.screen.active .sidebar');
+  const overlay = document.getElementById('sb-overlay');
+  if (!sidebar) return;
+  const isOpen = sidebar.classList.contains('open');
+  if (isOpen) {
+    closeSidebar();
+  } else {
+    sidebar.classList.add('open');
+    overlay.classList.add('open');
+  }
+}
+
+function closeSidebar() {
+  document.querySelectorAll('.sidebar').forEach(s => s.classList.remove('open'));
+  const overlay = document.getElementById('sb-overlay');
+  if (overlay) overlay.classList.remove('open');
 }
 
 // Init dashboard date on load
