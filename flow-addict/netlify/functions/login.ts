@@ -40,6 +40,11 @@ export default async (req: Request) => {
     return Response.json({ error: "Email ou mot de passe incorrect." }, { status: 401 });
   }
 
+  // Compte non vérifié — retourner un flag sans token
+  if (!student.verified) {
+    return Response.json({ needsVerification: true, email: normalizedEmail });
+  }
+
   const token = signToken({
     id: student.id,
     email: normalizedEmail,
