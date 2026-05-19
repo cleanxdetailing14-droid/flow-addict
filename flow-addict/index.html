@@ -941,6 +941,7 @@ let CHAT_CHANNEL = 'public';
 let CHAT_MESSAGES = [];
 let chatPollInterval = null;
 let lastMsgTime = null;
+let chatSending = false;
 
 // VERIFY
 let pendingVerifyEmail = '';
@@ -2193,8 +2194,11 @@ function startChatPolling(containerId) {
       const params = new URLSearchParams({ channel: CHAT_CHANNEL });
       if (lastMsgTime) params.set('since', lastMsgTime);
       const newMsgs = await api('/api/chat?' + params.toString());
-      if (newMsgs.length > 0) {
-        CHAT_MESSAGES = [...CHAT_MESSAGES, ...newMsgs];
+      // Dédupliquer par id pour éviter les doublons (race condition poll/send)
+      const seen = new Set(CHAT_MESSAGES.map(m => m.id));
+      const unique = newMsgs.filter(m => !seen.has(m.id));
+      if (unique.length > 0) {
+        CHAT_MESSAGES = [...CHAT_MESSAGES, ...unique];
         lastMsgTime = CHAT_MESSAGES[CHAT_MESSAGES.length - 1].createdAt;
         renderChatMessages(containerId);
       }
@@ -2252,17 +2256,25 @@ function renderChatMessages(containerId) {
 }
 
 async function sendChatMessage(inputId, containerId) {
+  if (chatSending) return;
   const input = document.getElementById(inputId);
   const content = (input?.value || '').trim();
   if (!content) return;
+  chatSending = true;
+  input.value = '';
   try {
     const msg = await api('/api/chat', { method: 'POST', body: JSON.stringify({ channel: CHAT_CHANNEL, content }) });
-    CHAT_MESSAGES.push(msg);
+    // Ajouter seulement si pas déjà présent (évite doublon si poll a déjà récupéré)
+    if (!CHAT_MESSAGES.find(m => m.id === msg.id)) {
+      CHAT_MESSAGES.push(msg);
+    }
     lastMsgTime = msg.createdAt;
-    input.value = '';
     renderChatMessages(containerId);
   } catch(e) {
+    input.value = content; // restaurer si erreur
     showToast(e.message, 'err');
+  } finally {
+    chatSending = false;
   }
 }
 
