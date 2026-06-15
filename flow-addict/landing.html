@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CleanX Detailing — L'excellence automobile sur-mesure</title>
+<meta name="description" content="CleanX Detailing — Detailing automobile haut de gamme : lavage premium, polissage, protection céramique et rénovation intérieure. L'art de sublimer votre véhicule.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07070c;--bg2:#0d0d18;--bg3:#141422;--bg4:#1a1a2e;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.11);
+  --gold:#c9a84c;--gold2:#e8d090;--gold3:#f5e9bf;--gold-bg:rgba(201,168,76,0.08);--gold-glow:rgba(201,168,76,0.2);
+  --text:#eae5dd;--text2:#9a948a;--text3:#5a564f;
+  --sans:'Outfit',sans-serif;--serif:'Cormorant Garamond',serif;
+  --ease:cubic-bezier(0.4,0,0.2,1);
+  --easeOut:cubic-bezier(0.16,1,0.3,1);
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.6;letter-spacing:0.01em;overflow-x:hidden}
+::-webkit-scrollbar{width:9px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:linear-gradient(var(--gold),#8a7332);border-radius:6px}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+section{position:relative}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+
+/* ===== UTIL / ANIMATIONS ===== */
+.reveal{opacity:0;transform:translateY(46px);transition:opacity 1s var(--easeOut),transform 1s var(--easeOut)}
+.reveal.in{opacity:1;transform:none}
+.reveal.d1{transition-delay:.1s}.reveal.d2{transition-delay:.2s}.reveal.d3{transition-delay:.3s}.reveal.d4{transition-delay:.4s}.reveal.d5{transition-delay:.5s}.reveal.d6{transition-delay:.6s}
+.reveal-scale{opacity:0;transform:scale(.9);transition:opacity 1s var(--easeOut),transform 1s var(--easeOut)}
+.reveal-scale.in{opacity:1;transform:none}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px)}}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+@keyframes pulseGlow{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes scrollDot{0%{transform:translateY(0);opacity:0}40%{opacity:1}80%{transform:translateY(20px);opacity:0}100%{opacity:0}}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes riseWord{from{transform:translateY(110%) rotate(4deg);opacity:0}to{transform:translateY(0) rotate(0);opacity:1}}
+@keyframes gradMove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+
+/* ===== BACKGROUND FX ===== */
+.bg-grid{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(201,168,76,0.022) 1px,transparent 1px),linear-gradient(90deg,rgba(201,168,76,0.022) 1px,transparent 1px);background-size:90px 90px;mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 30%,transparent 80%)}
+.bg-orb{position:fixed;border-radius:50%;filter:blur(90px);z-index:0;pointer-events:none;opacity:.5}
+.orb1{width:600px;height:600px;background:radial-gradient(circle,rgba(201,168,76,0.16),transparent 70%);top:-200px;right:-150px;animation:floaty 14s ease-in-out infinite}
+.orb2{width:500px;height:500px;background:radial-gradient(circle,rgba(91,143,212,0.08),transparent 70%);bottom:5%;left:-180px;animation:floaty 18s ease-in-out infinite reverse}
+
+/* ===== NAV ===== */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:20px 0;transition:all .4s var(--ease)}
+nav.scrolled{padding:12px 0;background:rgba(7,7,12,0.78);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--border)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;flex-direction:column;line-height:1}
+.brand-name{font-family:var(--serif);font-size:26px;font-weight:500;letter-spacing:3px;color:var(--gold)}
+.brand-name b{color:var(--text);font-weight:600}
+.brand-sub{font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--text3);margin-top:4px}
+.nav-links{display:flex;align-items:center;gap:34px}
+.nav-links a.lk{font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text2);position:relative;transition:color .25s;font-weight:500}
+.nav-links a.lk::after{content:'';position:absolute;left:0;bottom:-6px;width:0;height:1px;background:var(--gold);transition:width .3s var(--ease)}
+.nav-links a.lk:hover{color:var(--text)}.nav-links a.lk:hover::after{width:100%}
+.nav-cta{padding:10px 22px;border-radius:40px;background:linear-gradient(135deg,var(--gold),#d9b85e);color:#07070c;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;box-shadow:0 4px 20px rgba(201,168,76,0.3);transition:all .25s var(--ease)}
+.nav-cta:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(201,168,76,0.5)}
+.burger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:6px}
+.burger span{width:24px;height:2px;background:var(--text);transition:.3s}
+
+/* ===== HERO ===== */
+.hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;padding:120px 0 60px}
+#hero-canvas{position:absolute;inset:0;z-index:1;opacity:.9}
+.hero-car{position:absolute;right:-6%;top:50%;transform:translateY(-50%);width:60%;max-width:880px;z-index:1;opacity:.85;filter:drop-shadow(0 40px 80px rgba(0,0,0,0.6));animation:floaty 9s ease-in-out infinite;pointer-events:none}
+.hero-content{position:relative;z-index:3;max-width:720px}
+.hero-tag{display:inline-flex;align-items:center;gap:10px;padding:8px 18px;border:1px solid var(--border2);border-radius:40px;background:rgba(13,13,24,0.5);backdrop-filter:blur(10px);font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold2);margin-bottom:30px;opacity:0;animation:riseWord .9s var(--easeOut) .1s forwards}
+.hero-tag .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold);animation:pulseGlow 2s infinite}
+.hero h1{font-family:var(--serif);font-weight:300;font-size:clamp(46px,7vw,92px);line-height:1.02;letter-spacing:-.5px;margin-bottom:26px}
+.hero h1 .line{display:block;overflow:hidden}
+.hero h1 .line span{display:inline-block;animation:riseWord 1s var(--easeOut) forwards;transform:translateY(110%)}
+.hero h1 .line:nth-child(1) span{animation-delay:.25s}
+.hero h1 .line:nth-child(2) span{animation-delay:.4s}
+.hero h1 .line:nth-child(3) span{animation-delay:.55s}
+.hero h1 em{font-style:italic;background:linear-gradient(120deg,var(--gold),var(--gold3),var(--gold));background-size:200% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shimmer 5s linear infinite}
+.hero p.lead{font-size:18px;color:var(--text2);max-width:540px;margin-bottom:38px;opacity:0;animation:riseWord 1s var(--easeOut) .7s forwards}
+.hero-actions{display:flex;gap:16px;flex-wrap:wrap;opacity:0;animation:riseWord 1s var(--easeOut) .85s forwards}
+.btn-primary{display:inline-flex;align-items:center;gap:10px;padding:16px 34px;border-radius:46px;background:linear-gradient(135deg,var(--gold),#d9b85e);color:#07070c;font-size:14px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;box-shadow:0 8px 32px rgba(201,168,76,0.35);transition:all .3s var(--ease);border:none;cursor:pointer}
+.btn-primary:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 14px 44px rgba(201,168,76,0.55)}
+.btn-primary svg{transition:transform .3s}.btn-primary:hover svg{transform:translateX(5px)}
+.btn-ghost{display:inline-flex;align-items:center;gap:10px;padding:16px 32px;border-radius:46px;border:1px solid var(--border2);color:var(--text);font-size:14px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;background:rgba(13,13,24,0.4);backdrop-filter:blur(10px);transition:all .3s var(--ease)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold);background:var(--gold-bg)}
+.scroll-ind{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;animation:riseWord 1s ease 1.4s forwards}
+.scroll-ind .mouse{width:24px;height:40px;border:1.5px solid var(--border2);border-radius:14px;display:flex;justify-content:center;padding-top:7px}
+.scroll-ind .mouse i{width:4px;height:8px;border-radius:3px;background:var(--gold);animation:scrollDot 1.8s infinite}
+.scroll-ind span{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--text3)}
+
+/* ===== MARQUEE ===== */
+.marquee{padding:26px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:linear-gradient(90deg,var(--bg2),var(--bg));overflow:hidden;position:relative;z-index:2}
+.marquee-track{display:flex;width:max-content;animation:marquee 28s linear infinite}
+.marquee-track span{font-family:var(--serif);font-size:30px;font-style:italic;font-weight:300;color:var(--text3);padding:0 36px;white-space:nowrap;display:flex;align-items:center;gap:36px}
+.marquee-track span::after{content:'✦';color:var(--gold);font-size:16px;font-style:normal}
+
+/* ===== SECTION TITLE ===== */
+.sec{padding:120px 0;position:relative;z-index:2}
+.kicker{display:inline-flex;align-items:center;gap:12px;font-size:12px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;font-weight:600}
+.kicker::before{content:'';width:30px;height:1px;background:var(--gold);opacity:.6}
+.sec-title{font-family:var(--serif);font-weight:300;font-size:clamp(34px,5vw,58px);line-height:1.06;letter-spacing:-.5px;margin-bottom:20px}
+.sec-title em{font-style:italic;color:var(--gold)}
+.sec-intro{font-size:17px;color:var(--text2);max-width:560px}
+.sec-head{margin-bottom:60px;max-width:680px}
+.sec-head.center{margin-left:auto;margin-right:auto;text-align:center}
+.sec-head.center .kicker{justify-content:center}
+
+/* ===== SERVICES ===== */
+.svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.svc{position:relative;padding:38px 32px;border:1px solid var(--border);border-radius:20px;background:linear-gradient(160deg,var(--bg2),var(--bg));overflow:hidden;transition:transform .45s var(--easeOut),border-color .45s,box-shadow .45s;cursor:default}
+.svc::before{content:'';position:absolute;inset:0;background:radial-gradient(400px circle at var(--mx,50%) var(--my,0%),rgba(201,168,76,0.12),transparent 60%);opacity:0;transition:opacity .4s}
+.svc:hover{transform:translateY(-8px);border-color:rgba(201,168,76,0.3);box-shadow:0 30px 60px rgba(0,0,0,0.5)}
+.svc:hover::before{opacity:1}
+.svc-ico{width:60px;height:60px;border-radius:16px;background:var(--gold-bg);border:1px solid rgba(201,168,76,0.2);display:flex;align-items:center;justify-content:center;color:var(--gold);margin-bottom:24px;position:relative;z-index:1;transition:transform .4s var(--ease)}
+.svc:hover .svc-ico{transform:scale(1.1) rotate(-6deg)}
+.svc h3{font-family:var(--serif);font-size:25px;font-weight:500;margin-bottom:12px;position:relative;z-index:1}
+.svc p{font-size:15px;color:var(--text2);position:relative;z-index:1;margin-bottom:18px}
+.svc .price{font-size:13px;letter-spacing:1px;color:var(--gold);font-weight:600;position:relative;z-index:1;text-transform:uppercase}
+
+/* ===== STATS ===== */
+.stats{padding:90px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:linear-gradient(180deg,var(--bg2),var(--bg));position:relative;z-index:2}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:30px;text-align:center}
+.stat .num{font-family:var(--serif);font-size:clamp(46px,6vw,72px);font-weight:400;color:var(--gold);line-height:1;background:linear-gradient(120deg,var(--gold2),var(--gold3),var(--gold));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.stat .lbl{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--text2);margin-top:12px}
+
+/* ===== PROCESS ===== */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;position:relative}
+.step{position:relative;padding-top:18px}
+.step .no{font-family:var(--serif);font-size:64px;font-weight:300;color:transparent;-webkit-text-stroke:1px rgba(201,168,76,0.4);line-height:1;margin-bottom:16px}
+.step h4{font-size:19px;font-weight:600;margin-bottom:8px}
+.step p{font-size:14px;color:var(--text2)}
+.step::after{content:'';position:absolute;top:36px;left:80px;right:-12px;height:1px;background:linear-gradient(90deg,rgba(201,168,76,0.4),transparent)}
+.step:last-child::after{display:none}
+
+/* ===== BEFORE / AFTER ===== */
+.ba-wrap{position:relative;max-width:980px;margin:0 auto;border-radius:22px;overflow:hidden;border:1px solid var(--border2);box-shadow:0 40px 90px rgba(0,0,0,0.6);aspect-ratio:16/9;user-select:none;cursor:ew-resize}
+.ba-layer{position:absolute;inset:0;background-size:cover;background-position:center}
+.ba-before{background:linear-gradient(135deg,#2a2a30,#3a3530);filter:grayscale(.6) brightness(.7)}
+.ba-after{background:linear-gradient(135deg,#0d1828,#1a2b1f 60%,#2a3a2a);clip-path:inset(0 0 0 50%)}
+.ba-layer .tag{position:absolute;bottom:18px;padding:7px 16px;border-radius:30px;font-size:11px;letter-spacing:2px;text-transform:uppercase;backdrop-filter:blur(10px);font-weight:600}
+.ba-before .tag{left:18px;background:rgba(0,0,0,0.5);color:var(--text2)}
+.ba-after .tag{right:18px;background:var(--gold-bg);color:var(--gold);border:1px solid rgba(201,168,76,0.3)}
+.ba-shine{position:absolute;inset:0;background:radial-gradient(circle at 70% 40%,rgba(255,255,255,0.18),transparent 50%)}
+.ba-handle{position:absolute;top:0;bottom:0;left:50%;width:3px;background:var(--gold);box-shadow:0 0 20px var(--gold);z-index:4;transform:translateX(-50%)}
+.ba-knob{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:50px;height:50px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;color:#07070c;box-shadow:0 6px 24px rgba(201,168,76,0.5)}
+.ba-emoji{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:90px;opacity:.18}
+
+/* ===== GALLERY ===== */
+.gal{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:200px;gap:16px}
+.gal-item{border-radius:16px;overflow:hidden;position:relative;border:1px solid var(--border);transition:transform .5s var(--easeOut)}
+.gal-item .ph{position:absolute;inset:0;transition:transform .7s var(--easeOut)}
+.gal-item:hover{transform:scale(.98)}
+.gal-item:hover .ph{transform:scale(1.12)}
+.gal-item .ov{position:absolute;inset:0;background:linear-gradient(0deg,rgba(7,7,12,0.85),transparent 55%);display:flex;align-items:flex-end;padding:18px;opacity:0;transition:opacity .4s}
+.gal-item:hover .ov{opacity:1}
+.gal-item .ov span{font-family:var(--serif);font-size:18px;font-style:italic;color:var(--gold2)}
+.gal-item.big{grid-column:span 2;grid-row:span 2}
+.gal-item.tall{grid-row:span 2}
+
+/* ===== FORMULES ===== */
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:stretch}
+.plan{display:flex;flex-direction:column;padding:42px 34px;border:1px solid var(--border);border-radius:22px;background:linear-gradient(170deg,var(--bg2),var(--bg));position:relative;overflow:hidden;transition:transform .4s var(--easeOut),border-color .4s}
+.plan:hover{transform:translateY(-6px);border-color:var(--border2)}
+.plan.feat{border-color:rgba(201,168,76,0.4);background:linear-gradient(170deg,rgba(201,168,76,0.07),var(--bg));box-shadow:0 30px 70px rgba(0,0,0,0.5)}
+.plan.feat::before{content:'Le plus choisi';position:absolute;top:22px;right:-38px;transform:rotate(45deg);background:linear-gradient(135deg,var(--gold),#d9b85e);color:#07070c;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:6px 44px}
+.plan-name{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:16px;font-weight:600}
+.plan-price{font-family:var(--serif);font-size:54px;font-weight:400;line-height:1}
+.plan-price small{font-size:18px;color:var(--text2)}
+.plan-desc{font-size:14px;color:var(--text2);margin:14px 0 26px;min-height:42px}
+.plan ul{list-style:none;margin-bottom:30px;flex:1}
+.plan ul li{display:flex;align-items:center;gap:11px;font-size:14px;color:var(--text);padding:9px 0;border-bottom:1px solid var(--border)}
+.plan ul li svg{color:var(--gold);flex-shrink:0}
+.plan .btn-primary,.plan .btn-ghost{width:100%;justify-content:center}
+
+/* ===== TESTIMONIALS ===== */
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.testi{padding:34px 30px;border:1px solid var(--border);border-radius:20px;background:var(--bg2);position:relative}
+.testi .quote{font-family:var(--serif);font-size:60px;color:var(--gold);opacity:.25;line-height:.5;position:absolute;top:30px;right:24px}
+.testi .stars{color:var(--gold);letter-spacing:3px;margin-bottom:16px;font-size:14px}
+.testi p{font-size:15px;color:var(--text);margin-bottom:22px;font-style:italic}
+.testi .who{display:flex;align-items:center;gap:13px}
+.testi .av{width:44px;height:44px;border-radius:50%;background:var(--gold-bg);border:1px solid rgba(201,168,76,0.3);display:flex;align-items:center;justify-content:center;font-family:var(--serif);color:var(--gold);font-size:18px;font-weight:500}
+.testi .who b{font-size:14px;display:block}.testi .who small{font-size:12px;color:var(--text3)}
+
+/* ===== CTA ===== */
+.cta{padding:120px 0;text-align:center;position:relative;z-index:2;overflow:hidden}
+.cta-box{position:relative;border:1px solid rgba(201,168,76,0.25);border-radius:30px;padding:80px 40px;background:radial-gradient(circle at 50% 0%,rgba(201,168,76,0.12),var(--bg2) 70%);overflow:hidden}
+.cta-box::after{content:'';position:absolute;width:500px;height:500px;background:radial-gradient(circle,rgba(201,168,76,0.18),transparent 70%);top:-250px;left:50%;transform:translateX(-50%);animation:pulseGlow 4s infinite;pointer-events:none}
+.cta h2{font-family:var(--serif);font-weight:300;font-size:clamp(36px,5vw,62px);line-height:1.05;margin-bottom:20px;position:relative}
+.cta h2 em{font-style:italic;color:var(--gold)}
+.cta p{font-size:18px;color:var(--text2);max-width:520px;margin:0 auto 38px;position:relative}
+.cta-actions{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;position:relative}
+
+/* ===== FOOTER ===== */
+footer{border-top:1px solid var(--border);padding:70px 0 36px;position:relative;z-index:2;background:var(--bg2)}
+.foot-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px;margin-bottom:50px}
+.foot-brand .brand-name{font-size:30px}
+.foot-brand p{font-size:14px;color:var(--text2);margin-top:18px;max-width:280px}
+.foot-col h5{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;font-weight:600}
+.foot-col a,.foot-col p{display:block;font-size:14px;color:var(--text2);margin-bottom:11px;transition:color .2s}
+.foot-col a:hover{color:var(--gold)}
+.socials{display:flex;gap:12px;margin-top:20px}
+.socials a{width:40px;height:40px;border-radius:50%;border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;color:var(--text2);transition:all .25s}
+.socials a:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-3px)}
+.foot-bottom{border-top:1px solid var(--border);padding-top:26px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--text3)}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:980px){
+  .svc-grid,.plans,.testi-grid,.stats-grid{grid-template-columns:repeat(2,1fr)}
+  .steps{grid-template-columns:repeat(2,1fr)}.step::after{display:none}
+  .gal{grid-template-columns:repeat(2,1fr)}.gal-item.big{grid-column:span 2}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .hero-car{opacity:.25;width:90%}
+}
+@media(max-width:680px){
+  .nav-links{position:fixed;inset:0;flex-direction:column;justify-content:center;background:rgba(7,7,12,0.97);backdrop-filter:blur(20px);transform:translateX(100%);transition:transform .4s var(--ease);gap:28px}
+  .nav-links.open{transform:none}
+  .burger{display:flex;z-index:120}
+  .nav-links a.lk{font-size:18px}
+  .svc-grid,.plans,.testi-grid,.stats-grid,.steps,.gal,.foot-grid{grid-template-columns:1fr}
+  .gal-item.big{grid-column:span 1}
+  .sec{padding:80px 0}
+  .hero-actions{flex-direction:column}.btn-primary,.btn-ghost{width:100%;justify-content:center}
+  .stats-grid{gap:40px}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-orb orb1"></div>
+<div class="bg-orb orb2"></div>
+
+<!-- ===== NAV ===== -->
+<nav id="nav">
+  <div class="wrap nav-inner">
+    <a href="#top" class="brand">
+      <span class="brand-name">Clean<b>X</b></span>
+      <span class="brand-sub">Detailing</span>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a class="lk" href="#services">Services</a>
+      <a class="lk" href="#process">Méthode</a>
+      <a class="lk" href="#realisations">Réalisations</a>
+      <a class="lk" href="#formules">Formules</a>
+      <a class="lk" href="index.html">Espace formation</a>
+      <a class="nav-cta" href="#contact">Réserver</a>
+    </div>
+    <button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<header class="hero" id="top">
+  <canvas id="hero-canvas"></canvas>
+  <!-- voiture stylisée en SVG -->
+  <svg class="hero-car" viewBox="0 0 800 320" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="body" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#1c1c2a"/><stop offset=".5" stop-color="#2a2a3e"/><stop offset="1" stop-color="#101018"/>
+      </linearGradient>
+      <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#3a4a66"/><stop offset="1" stop-color="#11161f"/>
+      </linearGradient>
+      <linearGradient id="shineG" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#c9a84c" stop-opacity="0"/><stop offset=".5" stop-color="#f5e9bf" stop-opacity=".9"/><stop offset="1" stop-color="#c9a84c" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <ellipse cx="400" cy="280" rx="330" ry="26" fill="#000" opacity=".5"/>
+    <path d="M70 230 C90 150 150 120 250 112 C320 60 470 58 540 112 C640 120 720 150 740 215 C745 235 740 248 720 250 L100 250 C78 250 66 245 70 230Z" fill="url(#body)" stroke="#3a3a4e" stroke-width="1.5"/>
+    <path d="M275 118 C335 78 460 76 520 118 L500 168 L300 168 Z" fill="url(#glass)" opacity=".95"/>
+    <path d="M398 84 L398 168" stroke="#11161f" stroke-width="4"/>
+    <rect x="80" y="200" width="640" height="6" rx="3" fill="url(#shineG)"/>
+    <circle cx="220" cy="250" r="52" fill="#0a0a10" stroke="#2a2a3a" stroke-width="6"/>
+    <circle cx="220" cy="250" r="24" fill="#15151f" stroke="#c9a84c" stroke-width="2"/>
+    <circle cx="580" cy="250" r="52" fill="#0a0a10" stroke="#2a2a3a" stroke-width="6"/>
+    <circle cx="580" cy="250" r="24" fill="#15151f" stroke="#c9a84c" stroke-width="2"/>
+    <path d="M720 200 C736 200 744 208 742 220 L700 220 Z" fill="#c9a84c" opacity=".8"/>
+    <ellipse cx="150" cy="180" rx="40" ry="18" fill="#fff" opacity=".06"/>
+  </svg>
+
+  <div class="wrap hero-content">
+    <span class="hero-tag"><span class="dot"></span>Detailing automobile haut de gamme</span>
+    <h1>
+      <span class="line"><span>L'art de sublimer</span></span>
+      <span class="line"><span>votre <em>automobile</em></span></span>
+    </h1>
+    <p class="lead">Lavage premium, correction de peinture, protection céramique et rénovation intérieure. CleanX Detailing redonne à votre véhicule un éclat digne du premier jour — et au-delà.</p>
+    <div class="hero-actions">
+      <a href="#contact" class="btn-primary">Prendre rendez-vous
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+      <a href="#realisations" class="btn-ghost">Voir nos réalisations</a>
+    </div>
+  </div>
+
+  <div class="scroll-ind"><div class="mouse"><i></i></div><span>Scroll</span></div>
+</header>
+
+<!-- ===== MARQUEE ===== -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>Protection céramique</span><span>Correction de peinture</span><span>Lavage premium</span><span>Rénovation cuir</span><span>Traitement hydrophobe</span><span>Decontamination</span>
+    <span>Protection céramique</span><span>Correction de peinture</span><span>Lavage premium</span><span>Rénovation cuir</span><span>Traitement hydrophobe</span><span>Decontamination</span>
+  </div>
+</div>
+
+<!-- ===== SERVICES ===== -->
+<section class="sec" id="services">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">Nos prestations</span>
+      <h2 class="sec-title">Un savoir-faire <em>complet</em>,<br>du capot aux jantes</h2>
+      <p class="sec-intro">Chaque véhicule est traité comme une pièce unique. Nos protocoles s'adaptent à votre voiture, votre usage et vos exigences.</p>
+    </div>
+    <div class="svc-grid">
+      <div class="svc reveal d1">
+        <div class="svc-ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2C9 8 6 11 6 15a6 6 0 0012 0c0-4-3-7-6-13z"/></svg></div>
+        <h3>Lavage Premium</h3>
+        <p>Pré-lavage, méthode deux seaux, décontamination chimique et mécanique. Une carrosserie parfaitement nette, sans micro-rayures.</p>
+        <span class="price">Dès 49 €</span>
+      </div>
+      <div class="svc reveal d2">
+        <div class="svc-ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg></div>
+        <h3>Polissage & Correction</h3>
+        <p>Élimination des hologrammes, swirls et rayures. La peinture retrouve une profondeur et une brillance miroir.</p>
+        <span class="price">Dès 199 €</span>
+      </div>
+      <div class="svc reveal d3">
+        <div class="svc-ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2l2.5 6.5L21 9l-5 4.5L17.5 21 12 17l-5.5 4L8 13.5 3 9l6.5-.5z"/></svg></div>
+        <h3>Protection Céramique</h3>
+        <p>Revêtement nano-céramique longue durée : effet hydrophobe, brillance intense et protection jusqu'à 5 ans.</p>
+        <span class="price">Dès 399 €</span>
+      </div>
+      <div class="svc reveal d1">
+        <div class="svc-ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M8 6V4M16 6V4"/></svg></div>
+        <h3>Rénovation Intérieure</h3>
+        <p>Nettoyage vapeur, shampooing sièges, soin cuir et désinfection complète. Un habitacle comme neuf, sain et parfumé.</p>
+        <span class="price">Dès 89 €</span>
+      </div>
+      <div class="svc reveal d2">
+        <div class="svc-ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg></div>
+        <h3>Rénovation Optiques</h3>
+        <p>Ponçage et vernis sur phares jaunis et opaques. Une vision retrouvée et une finition transparente durable.</p>
+        <span class="price">Dès 69 €</span>
+      </div>
+      <div class="svc reveal d3">
+        <div class="svc-ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12h18M12 3a15 15 0 010 18M12 3a15 15 0 000 18"/><circle cx="12" cy="12" r="9"/></svg></div>
+        <h3>Traitement Vitres</h3>
+        <p>Film hydrophobe sur pare-brise et vitres : l'eau perle et glisse, une visibilité optimale par tous les temps.</p>
+        <span class="price">Dès 59 €</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== STATS ===== -->
+<section class="stats">
+  <div class="wrap stats-grid">
+    <div class="stat reveal d1"><div class="num" data-count="1200" data-suffix="+">0</div><div class="lbl">Véhicules traités</div></div>
+    <div class="stat reveal d2"><div class="num" data-count="8" data-suffix=" ans">0</div><div class="lbl">D'expérience</div></div>
+    <div class="stat reveal d3"><div class="num" data-count="98" data-suffix="%">0</div><div class="lbl">Clients satisfaits</div></div>
+    <div class="stat reveal d4"><div class="num" data-count="5" data-suffix=" ans">0</div><div class="lbl">De protection céramique</div></div>
+  </div>
+</section>
+
+<!-- ===== PROCESS ===== -->
+<section class="sec" id="process">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="kicker">Notre méthode</span>
+      <h2 class="sec-title">Quatre étapes vers la <em>perfection</em></h2>
+      <p class="sec-intro" style="margin:0 auto">Un protocole rigoureux, pensé pour révéler le plein potentiel de votre véhicule.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal d1"><div class="no">01</div><h4>Diagnostic</h4><p>Analyse de la peinture sous lumière LED et identification précise des défauts à corriger.</p></div>
+      <div class="step reveal d2"><div class="no">02</div><h4>Préparation</h4><p>Lavage minutieux, décontamination et séchage sans contact pour une surface parfaitement saine.</p></div>
+      <div class="step reveal d3"><div class="no">03</div><h4>Correction</h4><p>Polissage multi-passes pour effacer rayures et hologrammes et révéler la brillance.</p></div>
+      <div class="step reveal d4"><div class="no">04</div><h4>Protection</h4><p>Application du revêtement céramique et contrôle qualité final avant restitution.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== BEFORE / AFTER ===== -->
+<section class="sec" id="avant-apres" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="kicker">La différence CleanX</span>
+      <h2 class="sec-title">Glissez pour <em>révéler</em></h2>
+    </div>
+    <div class="ba-wrap reveal-scale" id="ba">
+      <div class="ba-layer ba-before"><div class="ba-emoji">🚗</div><span class="tag">Avant</span></div>
+      <div class="ba-layer ba-after" id="baAfter"><div class="ba-shine"></div><div class="ba-emoji">✨</div><span class="tag">Après CleanX</span></div>
+      <div class="ba-handle" id="baHandle"><div class="ba-knob"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== GALLERY ===== -->
+<section class="sec" id="realisations" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">Galerie</span>
+      <h2 class="sec-title">Nos dernières <em>réalisations</em></h2>
+      <p class="sec-intro">Un aperçu des véhicules transformés dans notre atelier.</p>
+    </div>
+    <div class="gal">
+      <div class="gal-item big reveal d1"><div class="ph" style="background:linear-gradient(135deg,#1a2b3a,#0d1828)"></div><div class="ov"><span>Berline — Céramique 9H</span></div></div>
+      <div class="gal-item reveal d2"><div class="ph" style="background:linear-gradient(135deg,#2a1f1a,#3a2a1f)"></div><div class="ov"><span>SUV — Lavage premium</span></div></div>
+      <div class="gal-item tall reveal d3"><div class="ph" style="background:linear-gradient(135deg,#1f2a1f,#0d1d12)"></div><div class="ov"><span>Sportive — Correction</span></div></div>
+      <div class="gal-item reveal d2"><div class="ph" style="background:linear-gradient(135deg,#2a2030,#1a1422)"></div><div class="ov"><span>Citadine — Intérieur</span></div></div>
+      <div class="gal-item reveal d3"><div class="ph" style="background:linear-gradient(135deg,#23262e,#14171c)"></div><div class="ov"><span>Break — Jantes</span></div></div>
+      <div class="gal-item reveal d1"><div class="ph" style="background:linear-gradient(135deg,#2e2616,#1a1509)"></div><div class="ov"><span>Coupé — Optiques</span></div></div>
+      <div class="gal-item reveal d2"><div class="ph" style="background:linear-gradient(135deg,#16262e,#0a161c)"></div><div class="ov"><span>Utilitaire — Complet</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FORMULES ===== -->
+<section class="sec" id="formules">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="kicker">Nos formules</span>
+      <h2 class="sec-title">Choisissez votre <em>niveau d'excellence</em></h2>
+      <p class="sec-intro" style="margin:0 auto">Des forfaits clairs et transparents. Devis gratuit et personnalisé sur demande.</p>
+    </div>
+    <div class="plans">
+      <div class="plan reveal d1">
+        <div class="plan-name">Essentiel</div>
+        <div class="plan-price">79<small> €</small></div>
+        <p class="plan-desc">Pour un véhicule du quotidien qui mérite un vrai coup d'éclat.</p>
+        <ul>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg> Lavage premium extérieur</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg> Nettoyage jantes & pneus</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg> Aspiration habitacle</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg> Vitres intérieur/extérieur</li>
+        </ul>
+        <a href="#contact" class="btn-ghost">Réserver</a>
+      </div>
+      <div class="plan feat reveal d2">
+        <div class="plan-name">Signature</div>
+        <div class="plan-price">249<small> €</small></div>
+        <p class="plan-desc">Notre formule la plus demandée : intérieur et extérieur sublimés.</p>
+        <ul>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg> Tout l'Essentiel inclus</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg> Décontamination complète</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg> Polissage éclat 1 passe</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg> Rénovation intérieure complète</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg> Cire de protection 3 mois</li>
+        </ul>
+        <a href="#contact" class="btn-primary" style="margin-top:auto">Réserver</a>
+      </div>
+      <div class="plan reveal d3">
+        <div class="plan-name">Prestige</div>
+        <div class="plan-price">599<small> €</small></div>
+        <p class="plan-desc">L'expérience ultime : correction et protection céramique longue durée.</p>
+        <ul>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg> Tout la Signature inclus</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg> Correction multi-passes</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg> Céramique 9H — 5 ans</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg> Traitement cuir & vitres</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg> Suivi & garantie incluse</li>
+        </ul>
+        <a href="#contact" class="btn-ghost">Réserver</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TESTIMONIALS ===== -->
+<section class="sec" id="avis" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="kicker">Ils nous font confiance</span>
+      <h2 class="sec-title">La parole à nos <em>clients</em></h2>
+    </div>
+    <div class="testi-grid">
+      <div class="testi reveal d1"><div class="quote">"</div><div class="stars">★★★★★</div><p>Ma voiture n'avait jamais autant brillé, même neuve. Le résultat de la céramique est bluffant et l'accueil au top. Je recommande les yeux fermés.</p><div class="who"><div class="av">M</div><div><b>Maxime D.</b><small>Audi A5 — Céramique</small></div></div></div>
+      <div class="testi reveal d2"><div class="quote">"</div><div class="stars">★★★★★</div><p>Intérieur cuir complètement rénové, on dirait une voiture de showroom. Travail méticuleux et passionné. Merci CleanX !</p><div class="who"><div class="av">S</div><div><b>Sarah L.</b><small>BMW Série 3 — Intérieur</small></div></div></div>
+      <div class="testi reveal d3"><div class="quote">"</div><div class="stars">★★★★★</div><p>Des rayures que je pensais impossibles à enlever ont totalement disparu. Vrai professionnalisme, prix justes. Une référence du detailing.</p><div class="who"><div class="av">K</div><div><b>Karim B.</b><small>Mercedes C — Correction</small></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CTA / CONTACT ===== -->
+<section class="cta" id="contact">
+  <div class="wrap">
+    <div class="cta-box reveal-scale">
+      <h2>Offrez à votre véhicule<br>le soin qu'il <em>mérite</em></h2>
+      <p>Réservez votre créneau dès aujourd'hui. Devis gratuit, conseils personnalisés et résultat garanti.</p>
+      <div class="cta-actions">
+        <a href="mailto:cleanxdetailing14@gmail.com" class="btn-primary">Demander un devis
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a href="tel:+33600000000" class="btn-ghost">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.13 1 .36 1.94.7 2.84a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.9.34 1.84.57 2.84.7A2 2 0 0122 16.92z"/></svg>
+          Nous appeler
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <span class="brand-name">Clean<b>X</b></span>
+        <p>Detailing automobile haut de gamme. L'art de sublimer votre véhicule, avec passion et précision.</p>
+        <div class="socials">
+          <a href="#" aria-label="Instagram"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
+          <a href="#" aria-label="Facebook"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg></a>
+          <a href="#" aria-label="TikTok"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12a4 4 0 104 4V4a5 5 0 005 5"/></svg></a>
+        </div>
+      </div>
+      <div class="foot-col">
+        <h5>Services</h5>
+        <a href="#services">Lavage premium</a>
+        <a href="#services">Protection céramique</a>
+        <a href="#services">Polissage</a>
+        <a href="#services">Rénovation intérieure</a>
+      </div>
+      <div class="foot-col">
+        <h5>Navigation</h5>
+        <a href="#process">Notre méthode</a>
+        <a href="#realisations">Réalisations</a>
+        <a href="#formules">Formules</a>
+        <a href="index.html">Espace formation</a>
+      </div>
+      <div class="foot-col">
+        <h5>Contact</h5>
+        <a href="mailto:cleanxdetailing14@gmail.com">cleanxdetailing14@gmail.com</a>
+        <p>Sur rendez-vous</p>
+        <p>Du lundi au samedi</p>
+        <p>9h — 19h</p>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 CleanX Detailing — Tous droits réservés.</span>
+      <span>Conçu avec passion pour l'automobile.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ===== NAV scroll state ===== */
+const nav=document.getElementById('nav');
+addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>40));
+
+/* ===== Burger menu ===== */
+const burger=document.getElementById('burger'),navLinks=document.getElementById('navLinks');
+burger.addEventListener('click',()=>navLinks.classList.toggle('open'));
+navLinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>navLinks.classList.remove('open')));
+
+/* ===== Reveal on scroll ===== */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.reveal,.reveal-scale').forEach(el=>io.observe(el));
+
+/* ===== Animated counters ===== */
+const countIO=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting)return;
+  const el=e.target,target=+el.dataset.count,suf=el.dataset.suffix||'';
+  let cur=0;const dur=1600,t0=performance.now();
+  const tick=now=>{const p=Math.min((now-t0)/dur,1);const ease=1-Math.pow(1-p,3);
+    el.textContent=Math.round(target*ease)+suf;
+    if(p<1)requestAnimationFrame(tick)};
+  requestAnimationFrame(tick);countIO.unobserve(el);
+}),{threshold:.5});
+document.querySelectorAll('[data-count]').forEach(el=>countIO.observe(el));
+
+/* ===== Service cards spotlight ===== */
+document.querySelectorAll('.svc').forEach(c=>c.addEventListener('mousemove',e=>{
+  const r=c.getBoundingClientRect();
+  c.style.setProperty('--mx',(e.clientX-r.left)+'px');
+  c.style.setProperty('--my',(e.clientY-r.top)+'px');
+}));
+
+/* ===== Before / After slider ===== */
+(function(){
+  const ba=document.getElementById('ba'),after=document.getElementById('baAfter'),handle=document.getElementById('baHandle');
+  let active=false;
+  const set=x=>{const r=ba.getBoundingClientRect();let p=((x-r.left)/r.width)*100;p=Math.max(2,Math.min(98,p));
+    after.style.clipPath='inset(0 0 0 '+p+'%)';handle.style.left=p+'%';};
+  const start=()=>active=true,end=()=>active=false;
+  ba.addEventListener('mousedown',e=>{active=true;set(e.clientX)});
+  addEventListener('mousemove',e=>{if(active)set(e.clientX)});
+  addEventListener('mouseup',end);
+  ba.addEventListener('touchstart',e=>{active=true;set(e.touches[0].clientX)},{passive:true});
+  ba.addEventListener('touchmove',e=>{if(active)set(e.touches[0].clientX)},{passive:true});
+  addEventListener('touchend',end);
+  // auto demo sweep on first view
+  const demoIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;
+    let t=0;const anim=()=>{t+=0.025;const p=50+Math.sin(t)*34;
+      after.style.clipPath='inset(0 0 0 '+p+'%)';handle.style.left=p+'%';
+      if(t<Math.PI*1.5&&!active)requestAnimationFrame(anim);else if(!active){after.style.clipPath='inset(0 0 0 50%)';handle.style.left='50%';}};
+    requestAnimationFrame(anim);demoIO.unobserve(e.target);}),{threshold:.5});
+  demoIO.observe(ba);
+})();
+
+/* ===== Hero particle canvas ===== */
+(function(){
+  const c=document.getElementById('hero-canvas'),x=c.getContext('2d');
+  let w,h,parts=[];
+  const resize=()=>{w=c.width=c.offsetWidth;h=c.height=c.offsetHeight;
+    const n=Math.min(70,Math.floor(w/22));parts=[];
+    for(let i=0;i<n;i++)parts.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2+.4,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,a:Math.random()*.5+.1});};
+  const draw=()=>{x.clearRect(0,0,w,h);
+    for(const p of parts){p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;
+      x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fillStyle='rgba(201,168,76,'+p.a+')';x.fill();}
+    // light connections
+    for(let i=0;i<parts.length;i++)for(let j=i+1;j<parts.length;j++){
+      const a=parts[i],b=parts[j],d=Math.hypot(a.x-b.x,a.y-b.y);
+      if(d<120){x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);
+        x.strokeStyle='rgba(201,168,76,'+(0.06*(1-d/120))+')';x.stroke();}}
+    requestAnimationFrame(draw);};
+  resize();draw();addEventListener('resize',resize);
+})();
+
+/* ===== Parallax hero car ===== */
+const car=document.querySelector('.hero-car');
+addEventListener('scroll',()=>{if(scrollY<900&&car)car.style.transform='translateY(calc(-50% + '+scrollY*0.18+'px))';},{passive:true});
+</script>
+</body>
+</html>
